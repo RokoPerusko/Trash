@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kindOf, KINDS } from '../public/js/kinds.js';
+import { glyphFor } from '../public/js/map-icons.js';
 
 const ctx = { markersPath: '/api/markers' };
 
@@ -21,6 +22,13 @@ test('običan uređaj i zrakoplov s posadom nisu dron', () => {
 
 test('svaka vrsta ima oznake potrebne sučelju', () => {
   for (const k of Object.values(KINDS)) {
-    assert.ok(k.label && k.plural && k.shape);
+    assert.ok(k.label && k.plural);
   }
+});
+
+test('simbol na karti razlikuje vrste, a marker pokazuje sto oznacava', () => {
+  const symbols = Object.keys(KINDS).map((k) => glyphFor(k));
+  assert.equal(new Set(symbols).size, symbols.length);
+  assert.equal(glyphFor('marker', 'a-f-A-M-F-Q'), 'drone');
+  assert.equal(glyphFor('marker', 'a-u-G'), 'point');
 });

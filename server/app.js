@@ -10,6 +10,7 @@ import { handleRoutes } from './api/routes.js';
 import { handleVideo } from './api/video.js';
 import { handleWeather } from './api/weather.js';
 import { handleGeocode } from './api/geocode.js';
+import { handleDensity } from './api/density.js';
 import { serveStatic } from './static.js';
 
 // svaka ruta vraca true kad je zahtjev obradila
@@ -21,6 +22,7 @@ const API_HANDLERS = [
   handleVideo,
   handleWeather,
   handleGeocode,
+  handleDensity,
 ];
 
 export const server = http.createServer(async (req, res) => {

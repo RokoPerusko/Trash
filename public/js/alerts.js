@@ -236,14 +236,15 @@ export function createAlerts(app) {
       );
     }
     // oznaka na izborniku: neprocitani alarmi + aktivni alarmi iz OTS-a (bez uklonjenih i utisanih)
-    const panelOpen = app.nav.current() === 'alerts';
+    const panelOpen = app.nav.isOpen('alerts');
     if (panelOpen && visible.length) prefs.set('alertsSeenUntil', visible[0].time);
     const unread = panelOpen
       ? visible.filter((r) => r.active).length
       : visible.filter((r) => r.active || r.time > seenUntil()).length;
-    const badge = $('alertsBadge');
-    badge.hidden = unread === 0;
-    badge.textContent = String(unread);
+    for (const badge of document.querySelectorAll('.alerts-badge')) {
+      badge.hidden = unread === 0;
+      badge.textContent = String(unread);
+    }
   }
 
   async function sync() {

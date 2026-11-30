@@ -13,6 +13,7 @@ import {
   formatDuration,
   travelSeconds,
   circlePoints,
+  corridorOutline,
 } from '../public/js/geo.js';
 
 const near = (actual, expected, tol) =>
@@ -110,4 +111,14 @@ test('obrub kruga: sve točke su na udaljenosti radijusa i krug je zatvoren', ()
   for (const p of pts) near(haversineM(center.lat, center.lon, p.lat, p.lon), 500, 0.5);
   near(pts[0].lat, pts[32].lat, 1e-9);
   near(pts[0].lon, pts[32].lon, 1e-9);
+});
+
+test('obrub pojasa: zatvoren i udaljen od rute za zadanu polusirinu', () => {
+  const line = [
+    { lat: 45, lon: 16 },
+    { lat: 45, lon: 16.01 },
+  ];
+  const ring = corridorOutline(line, 100);
+  assert.deepEqual(ring[0], ring.at(-1));
+  for (const p of ring) assert.ok(Math.abs(haversineM(45, p.lon, p.lat, p.lon) - 100) < 1);
 });

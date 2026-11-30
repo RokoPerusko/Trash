@@ -1,0 +1,652 @@
+/* ---------- raspored "operativni centar" ----------
+   Racunalo: traka gore, popisi lijevo, karta u sredini, detalji desno, alarmi i video dolje.
+   Mobitel: karta preko cijelog zaslona, ostalo su donji listovi. Stilovi sadrzaja su u app.css. */
+:root {
+  --left-w: 320px;
+  --right-w: 320px;
+  --dock-h: min(232px, 30vh);
+  --nav-h: 58px;
+}
+#app {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w);
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top top top'
+    'left stage right'
+    'dock dock dock';
+}
+#app.no-left {
+  --left-w: 0px;
+}
+#app.no-right {
+  --right-w: 0px;
+}
+#app.no-right #inspector {
+  display: none;
+}
+
+/* ---------- gornja traka ---------- */
+#topbar {
+  grid-area: top;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 var(--gap);
+  background: var(--panel-solid);
+  border-bottom: 1px solid var(--line);
+}
+button.pill {
+  font: inherit;
+  font-size: 12px;
+}
+button.pill:hover {
+  background: var(--active);
+}
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 440px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--hover);
+  color: var(--muted);
+}
+.searchbar:hover {
+  background: var(--active);
+}
+.searchbar span {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.searchbar kbd {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: 11px/1.6 var(--mono);
+}
+
+/* ---------- stupci ---------- */
+#sidebar,
+#inspector,
+#dock {
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel-solid);
+}
+#sidebar {
+  grid-area: left;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+#inspector {
+  grid-area: right;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+}
+.insp-block {
+  padding: 14px;
+}
+.insp-block + .insp-block {
+  border-top: 1px solid var(--line);
+}
+.insp-empty {
+  padding-top: 48px;
+}
+#inspector:has(> .insp-block:not([hidden])) .insp-empty {
+  display: none;
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 8px 10px;
+}
+.side-head h2 {
+  display: none;
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.tab {
+  flex: 1;
+  padding: 7px 4px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.tab .ic {
+  display: none;
+}
+.tab:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.tab.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chips,
+.search {
+  flex: none;
+}
+.chips {
+  scrollbar-width: none;
+}
+
+/* ---------- karta i alati ---------- */
+#stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+#cesium {
+  position: absolute;
+  inset: 0;
+}
+#tools {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.tool:hover {
+  background: var(--hover);
+}
+.tool.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.tool-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 3px;
+  background: var(--line);
+}
+#histBar {
+  position: absolute;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(660px, calc(100% - 24px));
+  padding: 8px 14px;
+}
+#hint {
+  position: absolute;
+  top: var(--gap);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 12px 9px 16px;
+  font-size: 12.5px;
+}
+#toasts {
+  position: absolute;
+  top: var(--gap);
+  right: var(--gap);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+/* uska karta: alati ostaju samo ikone */
+@container (max-width: 520px) {
+  .tool span {
+    display: none;
+  }
+  #histBar {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- donja traka: alarmi i video ---------- */
+#dock {
+  grid-area: dock;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--dock-h);
+  border-top: 1px solid var(--line);
+}
+/* dok se gleda ili salje video, traka je visa da slika bude upotrebljiva */
+#dock:has(.vp-stage) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  height: min(56vh, 500px);
+}
+#app.dock-closed #dock {
+  height: 41px;
+}
+#app.dock-closed #dock .section {
+  display: none;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pane + .pane {
+  border-left: 1px solid var(--line);
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  cursor: pointer;
+}
+.pane-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.pane-head .icon-btn {
+  margin-left: auto;
+}
+.pane-head .icon-btn + .icon-btn {
+  margin-left: 0;
+}
+.pane-close {
+  display: none !important;
+}
+#dockToggle .ic {
+  transform: rotate(-90deg);
+}
+#app.dock-closed #dockToggle .ic {
+  transform: rotate(90deg);
+}
+#dock .vp-stage {
+  width: auto;
+  max-width: 100%;
+  height: min(30vh, 270px);
+  margin: 0 auto;
+}
+
+#dock .chips button,
+#dock .alert-tools .btn {
+  flex: 0 0 auto;
+}
+#dock .chips {
+  align-self: flex-start;
+  max-width: 100%;
+}
+#dock .vp-go {
+  position: static;
+}
+/* siroki zaslon, slanje videa: slika lijevo, postavke i gumb desno, bez pomicanja do gumba */
+@media (min-width: 1151px) {
+  #dock #videoRoot:has(.vp-form) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    column-gap: 14px;
+  }
+  #dock #videoRoot:has(.vp-form) > * {
+    grid-column: 2;
+  }
+  #dock #videoRoot:has(.vp-form) > .vp-head {
+    grid-column: 1 / -1;
+  }
+  #dock #videoRoot:has(.vp-form) > .vp-stage {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+  }
+  #dock #videoRoot:has(.vp-form) > .vp-go {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+}
+
+#mainNav {
+  display: none;
+}
+
+/* ---------- gustoca SIM-ova ---------- */
+.density-time {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+#densitySlider {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.legend {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 18px;
+  height: 12px;
+  flex: none;
+  border-radius: 3px;
+}
+.legend i.none {
+  border: 1px dashed var(--muted);
+}
+
+/* ---------- rizik na tlu za rutu ---------- */
+.density-tabs {
+  margin: 12px 0 8px;
+}
+.risk-route {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.risk-route select {
+  width: 100%;
+  color: var(--text);
+}
+/* razina rizika: boja i rijec zajedno, nikad samo boja */
+.risk-card {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  border-left: 5px solid;
+  background: var(--hover);
+}
+.risk-card b {
+  display: block;
+  font-size: 20px;
+}
+.risk-card span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.risk-low {
+  border-color: var(--ok);
+}
+.risk-medium {
+  border-color: var(--warn);
+}
+.risk-high {
+  border-color: var(--danger);
+}
+.risk-hours {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 56px;
+}
+.risk-hours button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 3px 3px 0 0;
+  background: #8c74dc;
+  opacity: 0.55;
+}
+.risk-hours button:hover,
+.risk-hours button.on {
+  opacity: 1;
+}
+.risk-note {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--hover);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+#riskResult table {
+  width: 100%;
+}
+
+/* ---------- uzi prozori ---------- */
+@media (max-width: 1150px) {
+  :root {
+    --left-w: 270px;
+    --right-w: 280px;
+  }
+  .brand-name,
+  .searchbar kbd {
+    display: none;
+  }
+}
+
+/* ---------- mobitel ---------- */
+@media (max-width: 800px) {
+  :root {
+    --topbar-h: 48px;
+  }
+  #app,
+  #app.no-left,
+  #app.no-right {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--topbar-h) minmax(0, 1fr) calc(
+        var(--nav-h) + env(safe-area-inset-bottom)
+      );
+    grid-template-areas:
+      'top'
+      'stage'
+      'nav';
+  }
+  .desk-only,
+  .brand-name,
+  .tabs {
+    display: none !important;
+  }
+  #topbar {
+    gap: 8px;
+  }
+  .searchbar {
+    flex: none;
+    margin: 0 0 0 auto;
+    padding: 7px;
+  }
+  .searchbar span {
+    display: none;
+  }
+  #mainNav {
+    grid-area: nav;
+    z-index: 30;
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 8px env(safe-area-inset-bottom);
+    background: var(--panel-solid);
+    border-top: 1px solid var(--line);
+  }
+  .nav-btn {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 0;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 550;
+  }
+  .nav-btn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .nav-btn .badge-count {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 6px);
+  }
+  #tools {
+    left: auto;
+    right: 8px;
+    top: 8px;
+    bottom: auto;
+    transform: none;
+    flex-direction: column;
+  }
+  .tool span {
+    display: none;
+  }
+  .tool {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+  .tool-sep {
+    width: auto;
+    height: 1px;
+    margin: 3px 4px;
+  }
+  #inspector,
+  #app.no-right #inspector {
+    display: contents;
+  }
+  .insp-empty {
+    display: none !important;
+  }
+  /* donji listovi iznad navigacije */
+  #sidebar,
+  #dock,
+  #dock:has(.vp-stage),
+  #app.dock-closed #dock,
+  .insp-block {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
+    z-index: 16;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  #sidebar,
+  #dock,
+  #dock:has(.vp-stage),
+  #app.dock-closed #dock {
+    height: 55%;
+  }
+  #dock {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-solid);
+  }
+  .insp-block {
+    max-height: 55%;
+    overflow-y: auto;
+    background: var(--panel-solid);
+  }
+  .pane {
+    flex: 1;
+  }
+  .pane + .pane {
+    border-left: 0;
+  }
+  .pane-close {
+    display: grid !important;
+    margin-left: auto !important;
+  }
+  .pane-head {
+    cursor: default;
+  }
+  .side-head h2 {
+    display: block;
+    padding-left: 4px;
+  }
+  #dock .vp-stage {
+    width: 100%;
+    height: auto;
+  }
+  #histBar {
+    bottom: 8px;
+    flex-wrap: wrap;
+  }
+  #hint {
+    top: 8px;
+    left: 8px;
+    transform: none;
+    justify-content: flex-start;
+    max-width: calc(100% - 72px);
+  }
+  #toasts {
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+  #menu,
+  #weatherCard {
+    right: 8px;
+  }
+  #weatherCard {
+    left: 8px;
+    width: auto;
+    max-width: none;
+  }
+  .cesium-widget-credits {
+    display: none !important;
+  }
+}

@@ -63,18 +63,26 @@ Naredbe: `npm start`, `npm run mock`, `npm run check` (sintaksa), `npm test`,
 - Sučelje: forma prijave prije učitavanja karte, korisnik i "Odjava" u izborniku; istekla sesija
   automatski vraća na prijavu.
 
-## Sučelje (navbar, bočna traka, mobitel)
-- **Navbar**: naziv, status veze, glavni izbornik (Objekti, Rute, Zone, Alarmi s brojačem),
-  alati na karti (marker, mjerenje, zona, ruta, prikaži sve) i izbornik s postavkama (tema,
-  podloga, zvuk alarma, prikaz isteklih markera, debug).
-- **Mobitel** (< 800 px): glavni izbornik postaje donja traka, alati plutajući stupac, a bočna
-  traka i kartica detalja donji listovi. Otvaranje detalja zatvara bočnu traku.
-- Alat na karti je aktivan najviše jedan odjednom (`modes.js`); `Esc` ga prekida, a uputa i
-  radnje (Završi, Poništi, Odustani) su u traci na vrhu karte.
+## Sučelje (raspored "operativni centar")
+- **Računalo:** gornja traka (status veze, vrijeme, pretraga, postavke), lijevo popisi (kartice
+  Objekti, Rute, Zone, OTS), u sredini karta, desno detalji odabranog objekta i mjerenje, dolje
+  alarmi i video. Lijevi, desni i donji dio mogu se sakriti; izbor se pamti u pregledniku. Dok se
+  gleda ili šalje video donja traka je viša.
+- **Alati za crtanje** (Marker, Mjeri, Zona, Ruta, Sve) stoje na karti. Najviše je jedan aktivan
+  (`modes.js`); `Esc` ga prekida, a uputa i radnje su u traci na vrhu karte.
+- **Mobitel** (< 800 px): karta preko cijelog zaslona, donja navigacija otvara donje listove, alati
+  su plutajući stupac. Detalji i list ne prikazuju se istodobno.
+- Raspored je u `public/css/layout.css`, stilovi sadržaja u `app.css`.
 - Umjesto `prompt/confirm/alert` koriste se dijalozi i obavijesti iste teme.
 - Tema (tamna/svijetla), podloga (satelit, ceste, OSM; satelit i ceste traže ion token) i
-  zvuk alarma pamte se u pregledniku. Klik na zonu ili rutu na karti otvara je u bočnoj traci;
+  zvuk alarma pamte se u pregledniku. Klik na zonu ili rutu na karti otvara je u lijevom panelu;
   brisanje zone ide iz popisa (ne klikom na kartu, da se ne briše slučajno).
+
+## Oznake na karti
+`public/js/map-icons.js` crta ikonu i naziv na jedno platno: igla = marker (simbol pokazuje što
+označava), zaobljeni kvadrat = uređaj (mobitel), krug = dron, zrakoplov, plovilo, CASEVAC, uz
+strelicu smjera. Nazivi objekata vide se unutar 8 km od kamere (odabrani uvijek). Rute, zone i linije imaju pločicu s vlastitim simbolom. Cesiumovi natpisi se ne
+koriste jer ih preglednici sa zaštitom od otiska (Brave) prikazuju kao zrnate kutije.
 
 ## Rute
 - **OTS nema API za planirane rute** (provjereno u izvorniku, `ots_api/`: markeri, misije,
@@ -102,6 +110,31 @@ Naredbe: `npm start`, `npm run mock`, `npm run check` (sintaksa), `npm test`,
   vrijedi za svaku vrstu koja javlja bateriju.
 - U mock OTS namjerno **nije** dodan dron; kad ga bude, treba ga dodati u `mock-ots.js` s
   tipom `a-f-A-M-F-Q`, putanjom i padom baterije.
+
+## Gustoća SIM-ova (simulacija)
+- Alat **Gustoća** uključuje sloj geohash ćelija po terenu, klizač po satima (24 h povijesti i
+  24 h prognoze) i broj uređaja po zonama. **Brojke su izmišljene** (`server/density/mock.js`) dok
+  nema pristupa operatoru. **Sučelje to ne označava**, pa tko gleda ne vidi da su izmišljene. Simulacija oponaša ograničenja mreže (mrlje po
+  područjima zamišljenih baznih stanica, praznine u parkovima i na rijeci, `LOW_DENSITY`, širi
+  rasponi za prognozu), ali nije kalibrirana prema nijednom operatoru. `DENSITY_SOURCE=off` isključuje sloj.
+- Oblik odgovora prati CAMARA **Population Density Data** (ljudi po ćeliji i satu, `LOW_DENSITY`
+  i `NO_DATA`) i **Region Device Count** (broj uređaja u zoni). Tekući sat se ne traži jer CAMARA
+  dopušta samo interval cijeli u prošlosti ili cijeli u budućnosti.
+- `GET /api/density?west=&south=&east=&north=&offset=` (offset −24…24, bez 0; najviše 1500 ćelija,
+  preciznost 7 ili 6; izdaleka se ne crta ništa nego piše "Približi kartu") i `GET /api/density/zones`.
+- Za pravog operatora: novi izvor uz `mock.js` s istim funkcijama; ključevi ostaju samo na serveru.
+  Provjeriti verziju API-ja koju operator nudi (pregledana je radna verzija s `main` grane).
+  Poligon zone s više od 15 točaka pojednostavljuje se (`zoneToArea`).
+
+### Rizik na tlu za rutu drona (samo po gustoći)
+- U panelu Gustoća (ili gumbom u detaljima rute) odabere se ruta i rezultat se računa odmah.
+- Pojas 150 m sa svake strane, gustoća usrednjena na 200 × 200 m, mjerodavan je najgušći dio.
+  Ćelije bez broja računaju se kao 9 ljudi. Razine: **Nizak** < 1 000, **Srednji** < 5 000,
+  **Visok** ≥ 5 000 ljudi/km² (`public/js/risk.js`; vlastiti odabir, nije službena ocjena).
+- Pregled po dionicama i za sljedeća 24 sata (dodir na stupac bira sat).
+- `public/js/sora.js` (iGRC tablica po JARUS SORA 2.5) trenutno se **ne koristi**; ostavljen je za
+  kasnije, kad se budu unosili podaci o dronu.
+- `POST /api/density/route` (`X-TAK-App: 1`, `{ routeId, offset }`); ruta najviše 30 km.
 
 ## OTS API-ji koje koristimo
 `/api/eud`, `/api/cot` (položaji i povijest), `/api/markers` (GET/POST/DELETE),
@@ -318,8 +351,7 @@ povijesti dok se ne rotiraju kredencijali**. Potrebno što prije: promijeniti OT
 - Tajne (lozinka, Cesium token) nikad u kod/log/preglednik; `.env` nije u git-u.
 - Sav kod mora biti formatiran: `npm run format` (Prettier preko `npx`, nije ovisnost projekta),
   provjera `npm run format:check`; sintaksa `npm run check`. Konfiguracija u `.prettierrc.json`.
-- Sučelje se provjerava u pravom pregledniku (`npm run ui-check`, headless Brave/Chrome); u
-  headless načinu natpisi na karti imaju zrnastu pozadinu - to je artefakt SwiftShadera, ne greška.
+- Sučelje se provjerava u pravom pregledniku (`npm run ui-check`, headless Brave/Chrome).
 - Svaka izmjena ide uz sigurnosni pregled: korisnički unos se validira i ograničava, rute koje
   mijenjaju stanje traže `X-TAK-App: 1`, nema `innerHTML` s podacima (samo `textContent`).
 

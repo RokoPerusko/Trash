@@ -78,7 +78,7 @@ export function createVideo(app) {
   // ---------------------------------------------------------------- popis
   function showList() {
     mode = 'list';
-    const timer = setInterval(() => app.nav?.current() === 'video' && sync(), REFRESH_MS);
+    const timer = setInterval(() => app.nav?.isOpen('video') && sync(), REFRESH_MS);
     leave = () => clearInterval(timer);
     root.append(
       el(
