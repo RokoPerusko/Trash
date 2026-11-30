@@ -63,6 +63,38 @@ export function circlePoints(center, radiusM, n = 64) {
   return out;
 }
 
+// obrub pojasa zadane poluslirine oko rute: lijeva strana pa desna unatrag (zatvorena linija).
+// Na pregibima se susjedni pomaknuti pravci sijeku; kod vrlo ostrih kuteva spoj se "odreze".
+export function corridorOutline(points, halfM) {
+  const line = points.filter(
+    (p, i) => !i || p.lat !== points[i - 1].lat || p.lon !== points[i - 1].lon,
+  );
+  if (line.length < 2) return [];
+  const mLat = EARTH_RADIUS_M * RAD;
+  const mLon = mLat * Math.cos(line[0].lat * RAD);
+  const xy = line.map((p) => ({ x: p.lon * mLon, y: p.lat * mLat }));
+  const side = (list) => {
+    // jedinicna normala (ulijevo) svake dionice
+    const normals = list.slice(1).map((b, i) => {
+      const length = Math.hypot(b.x - list[i].x, b.y - list[i].y);
+      return { x: -(b.y - list[i].y) / length, y: (b.x - list[i].x) / length };
+    });
+    return list.flatMap((p, i) => {
+      const before = normals[i - 1] ?? normals[i];
+      const after = normals[i] ?? before;
+      const dot = 1 + before.x * after.x + before.y * after.y;
+      const at = (n, scale) => ({ x: p.x + n.x * scale, y: p.y + n.y * scale });
+      if (dot < 0.5) return [at(before, halfM), at(after, halfM)];
+      return [at({ x: before.x + after.x, y: before.y + after.y }, halfM / dot)];
+    });
+  };
+  const ring = [...side(xy), ...side([...xy].reverse())].map((p) => ({
+    lat: p.y / mLat,
+    lon: p.x / mLon,
+  }));
+  return [...ring, ring[0]];
+}
+
 // dionice rute: udaljenost, azimut i kumulativna udaljenost na kraju svake dionice
 export function routeLegs(points) {
   const legs = [];

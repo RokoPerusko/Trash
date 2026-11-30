@@ -2,9 +2,10 @@
 // zone cuvaju na nasem backendu, a ulaz/izlaz racuna backend (vidi README).
 import { $, el, clear, icon, api, toast, emptyState } from './util.js';
 import { askText, confirmDialog } from './dialog.js';
-import { themeColor, toDeg } from './map.js';
+import { themeColor, themeVar, toDeg } from './map.js';
 import { formatDistance, circlePoints } from './geo.js';
 import { KINDS } from './kinds.js';
+import { billboard, chipImage, dot } from './map-icons.js';
 
 const RULE_MODES = [
   ['both', 'Ulaz i izlaz'],
@@ -109,12 +110,7 @@ export function createZones(app) {
       draft.push(
         viewer.entities.add({
           position: cartesian,
-          point: {
-            pixelSize: 7,
-            color: themeColor('--accent', '#5aa0ff'),
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
+          billboard: dot(Cesium, themeVar('--accent', '#5aa0ff'), { size: 8 }),
         }),
       );
       if (step === 'circle' && draftPts.length === 2) {
@@ -139,16 +135,13 @@ export function createZones(app) {
 
   function addEntity(z) {
     const accent = themeColor('--accent', '#5aa0ff');
-    const label = {
-      text: z.name,
-      fillColor: Cesium.Color.WHITE,
-      font: '600 12px system-ui, sans-serif',
-      showBackground: true,
-      backgroundColor: Cesium.Color.fromCssColorString('rgba(15,20,32,0.78)'),
-      pixelOffset: new Cesium.Cartesian2(0, -14),
-      heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    };
+    const label = billboard(
+      Cesium,
+      chipImage(z.name, { color: themeVar('--accent', '#5aa0ff'), glyph: 'zone' }),
+      {
+        verticalOrigin: Cesium.VerticalOrigin.CENTER,
+      },
+    );
     // geometrija bez zadane visine automatski se priljubi uz teren; obrub (outline) na terenu
     // Cesium ne podrzava, pa se crta kao zasebna polilinija na tlu
     const fill = accent.withAlpha(0.18);
@@ -167,7 +160,7 @@ export function createZones(app) {
       e = viewer.entities.add({
         position: Cesium.Cartesian3.fromDegrees(z.center.lon, z.center.lat),
         ellipse: { semiMinorAxis: z.radiusM, semiMajorAxis: z.radiusM, material: fill },
-        label,
+        billboard: label,
       });
     } else {
       const avg = (key) => z.points.reduce((s, p) => s + p[key], 0) / z.points.length;
@@ -177,7 +170,7 @@ export function createZones(app) {
           hierarchy: Cesium.Cartesian3.fromDegreesArray(z.points.flatMap((p) => [p.lon, p.lat])),
           material: fill,
         },
-        label,
+        billboard: label,
       });
     }
     e.zoneId = z.id;

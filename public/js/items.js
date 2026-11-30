@@ -3,17 +3,17 @@
 import { $, el, clear, ago, compass, api, prefs, toast } from './util.js';
 import { formatDuration } from './geo.js';
 import { KINDS, kindOf, isAirType } from './kinds.js';
+import { billboard, objectImage } from './map-icons.js';
 
 const COLORS = { f: '#4cc9f0', h: '#ff5d5d', n: '#5dd39e', u: '#ffd166' };
 const AFFIL = { f: 'Prijatelj', h: 'Neprijatelj', n: 'Neutralno', u: 'Nepoznato' };
 const OFFLINE_COLOR = '#7d889d';
 const EXPIRY_WARN_MS = 2 * 60 * 60 * 1000; // upozori ako marker istice za manje od 2 h
-const ICON_PX = 36;
+const NAMES_WITHIN_M = 8000; // dalje od ovoga na karti su samo ikone
 const RECENT_REPORT_MS = 5 * 60 * 1000; // polozaj mladi od ovoga znaci da uredjaj javlja
 const MARKER_TTL_MS = 24 * 3600 * 1000; // OTS postavlja rok markera na "sada + 24 h"
 const CLOCK_WARN_MS = 5 * 60 * 1000; // upozori ako se sat OTS-a razlikuje vise od 5 min
 
-const DIRECTIONAL = new Set(['diamond', 'plane', 'boat']); // ikone koje se okrecu prema smjeru kretanja
 const CASEVAC_COLOR = '#ff5d5d';
 
 const affil = (t) => /^a-([fhnu])/.exec(String(t || ''))?.[1];
@@ -21,7 +21,6 @@ const affil = (t) => /^a-([fhnu])/.exec(String(t || ''))?.[1];
 export function createItems(app) {
   const { Cesium, viewer, hasToken } = app.map;
   const entities = new Map();
-  const iconCache = new Map();
   let items = [];
   let selectedId = null;
   let filter = 'all';
@@ -61,148 +60,30 @@ export function createItems(app) {
     return [KINDS[kind(it)]?.label || 'Objekt', a, air].filter(Boolean).join(' · ');
   }
 
-  // ---------- ikone na karti: oblik ovisi o vrsti, boja o afilijaciji ----------
-  function shapeIcon(shape, color, selected) {
-    const key = `${shape}|${color}|${selected ? 1 : 0}`;
-    if (iconCache.has(key)) return iconCache.get(key);
-    const scale = 2;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = ICON_PX * scale;
-    const g = canvas.getContext('2d');
-    g.scale(scale, scale);
-    const c = ICON_PX / 2;
-    g.lineJoin = 'round';
-    g.lineWidth = 2.5;
-    g.strokeStyle = '#ffffff';
-    g.fillStyle = color;
-    if (selected) {
-      g.save();
-      g.strokeStyle = 'rgba(90,160,255,0.95)';
-      g.lineWidth = 3;
-      g.beginPath();
-      g.arc(c, shape === 'pin' ? c - 3 : c, 15, 0, Math.PI * 2);
-      g.stroke();
-      g.restore();
-    }
-    g.beginPath();
-    if (shape === 'pin') {
-      g.moveTo(c, 33);
-      g.bezierCurveTo(c - 11, 20, c - 8, 5, c, 5);
-      g.bezierCurveTo(c + 8, 5, c + 11, 20, c, 33);
-    } else if (shape === 'plane') {
-      const pts = [
-        [0, -15],
-        [3, -5],
-        [14, 2],
-        [14, 5],
-        [3, 3],
-        [3, 10],
-        [7, 13],
-        [7, 15],
-        [0, 13],
-      ];
-      const half = pts.map(([x, y]) => [c + x, c + y]);
-      const all = [
-        ...half,
-        ...half
-          .slice(1, -1)
-          .reverse()
-          .map(([x, y]) => [2 * c - x, y]),
-      ];
-      all.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    } else if (shape === 'boat') {
-      g.moveTo(c, 3);
-      g.lineTo(c + 9, 14);
-      g.lineTo(c + 9, 31);
-      g.lineTo(c - 9, 31);
-      g.lineTo(c - 9, 14);
-    } else if (shape === 'cross') {
-      const a = 4;
-      const b = 13;
-      [
-        [-a, -b],
-        [a, -b],
-        [a, -a],
-        [b, -a],
-        [b, a],
-        [a, a],
-        [a, b],
-        [-a, b],
-        [-a, a],
-        [-b, a],
-        [-b, -a],
-        [-a, -a],
-      ].forEach(([x, y], i) => (i ? g.lineTo(c + x, c + y) : g.moveTo(c + x, c + y)));
-    } else if (shape === 'diamond') {
-      g.moveTo(c, 4);
-      g.lineTo(c + 10, 30);
-      g.lineTo(c, 24);
-      g.lineTo(c - 10, 30);
-    } else {
-      g.arc(c, c, 8, 0, Math.PI * 2);
-    }
-    g.closePath();
-    g.fill();
-    g.stroke();
-    if (shape === 'pin') {
-      g.fillStyle = '#ffffff';
-      g.beginPath();
-      g.arc(c, 14, 3, 0, Math.PI * 2);
-      g.fill();
-    }
-    iconCache.set(key, canvas);
-    return canvas;
-  }
-
+  // ---------- ikone na karti: oblik i simbol po vrsti (map-icons.js), boja po timu/afilijaciji ----
   function upsert(item) {
-    const k = KINDS[kind(item)] || KINDS.device;
     const air = isAir(item) && item.alt !== null;
     const position = Cesium.Cartesian3.fromDegrees(item.lon, item.lat, air ? item.alt : 0);
     const hRef = air ? Cesium.HeightReference.NONE : Cesium.HeightReference.CLAMP_TO_GROUND;
-    const image = shapeIcon(k.shape, itemColor(item), item.id === selectedId);
-    const course = item.telemetry?.course;
-    const rotation =
-      DIRECTIONAL.has(k.shape) && Number.isFinite(course) ? -Cesium.Math.toRadians(course) : 0;
-    const vertical =
-      k.shape === 'pin' ? Cesium.VerticalOrigin.BOTTOM : Cesium.VerticalOrigin.CENTER;
-    const labelY = k.shape === 'pin' ? -40 : -26;
+    const art = objectImage({
+      kind: kind(item),
+      type: item.type,
+      color: itemColor(item),
+      name: item.name,
+      selected: item.id === selectedId,
+      course: item.telemetry?.course,
+      compact:
+        item.id !== selectedId &&
+        Cesium.Cartesian3.distance(viewer.camera.positionWC, position) > NAMES_WITHIN_M,
+    });
+    const look = billboard(Cesium, art, { heightReference: hRef });
     let e = entities.get(item.id);
     if (!e) {
-      e = viewer.entities.add({
-        id: item.id,
-        position,
-        billboard: {
-          image,
-          width: ICON_PX,
-          height: ICON_PX,
-          rotation,
-          verticalOrigin: vertical,
-          heightReference: hRef,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-        label: {
-          text: item.name,
-          font: '600 13px system-ui, sans-serif',
-          fillColor: Cesium.Color.WHITE,
-          showBackground: true,
-          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,20,32,0.78)'),
-          backgroundPadding: new Cesium.Cartesian2(7, 4),
-          pixelOffset: new Cesium.Cartesian2(0, labelY),
-          heightReference: hRef,
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 60000),
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-      });
+      e = viewer.entities.add({ id: item.id, position, billboard: look });
       entities.set(item.id, e);
     } else {
       e.position = position;
-      e.billboard.image = image;
-      e.billboard.rotation = rotation;
-      e.billboard.verticalOrigin = vertical;
-      e.billboard.heightReference = hRef;
-      e.label.heightReference = hRef;
-      e.label.text = item.name;
-      e.label.pixelOffset = new Cesium.Cartesian2(0, labelY);
+      for (const [key, value] of Object.entries(look)) e.billboard[key] = value;
     }
   }
 
@@ -433,6 +314,13 @@ export function createItems(app) {
       offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-40), 400),
     });
 
+  // nazivi se pokazuju i skrivaju ovisno o udaljenosti kamere
+  viewer.camera.moveEnd.addEventListener(() => {
+    for (const it of items) {
+      if (entities.has(it.id) && app.history?.activeFor() !== it.id) upsert(it);
+    }
+  });
+
   viewer.selectedEntityChanged.addEventListener((e) => {
     if (e) {
       if (items.some((i) => i.id === String(e.id)) && String(e.id) !== selectedId) {
@@ -445,15 +333,8 @@ export function createItems(app) {
     if (!entities.size) return;
     const points = [...entities.values()].map((e) => e.position.getValue(viewer.clock.currentTime));
     const sphere = Cesium.BoundingSphere.fromPoints(points.filter(Boolean));
-    // dovoljno daleko da objekti ne zavrse na rubu zaslona; ako je bocna traka otvorena na
-    // racunalu, cilj se pomice ulijevo pa se objekti ne skrivaju iza nje
+    // dovoljno daleko da objekti ne zavrse na rubu zaslona
     const range = Math.max(sphere.radius * 3.8, 1500);
-    if (!$('sidebar').hidden && window.innerWidth > 800) {
-      const c = Cesium.Cartographic.fromCartesian(sphere.center);
-      const shiftM = range * 0.3;
-      c.longitude -= shiftM / (6378137 * Math.cos(c.latitude));
-      sphere.center = Cesium.Cartographic.toCartesian(c);
-    }
     viewer.camera.flyToBoundingSphere(sphere, {
       duration: 1.5,
       offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-50), range),

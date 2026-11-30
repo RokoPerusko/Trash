@@ -15,6 +15,7 @@ import {
 } from './geo.js';
 import { routeToGpx, gpxFileName } from './gpx.js';
 import { buildProfileSvg } from './profile.js';
+import { billboard, chipImage, numberImage, dot } from './map-icons.js';
 
 const PROFILE_SAMPLES = 80;
 const SPEED_PRESETS = [
@@ -63,17 +64,10 @@ export function createRoutes(app) {
     const start = r.points[0];
     const label = viewer.entities.add({
       position: cartesian(start),
-      label: {
-        text: r.name,
-        font: '600 12px system-ui, sans-serif',
-        fillColor: Cesium.Color.WHITE,
-        showBackground: true,
-        backgroundColor: Cesium.Color.fromCssColorString('rgba(15,20,32,0.78)'),
-        pixelOffset: new Cesium.Cartesian2(0, -16),
-        heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+      billboard: billboard(Cesium, chipImage(r.name, { color: ROUTE_COLOR, glyph: 'route' }), {
+        pixelOffset: new Cesium.Cartesian2(0, -12),
         distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 80000),
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      },
+      }),
     });
     label.routeId = r.id;
     list.push(label);
@@ -84,27 +78,11 @@ export function createRoutes(app) {
         const last = i === r.points.length - 1;
         const wp = viewer.entities.add({
           position: cartesian(p),
-          point: {
-            pixelSize: first || last ? 12 : 9,
-            color: Cesium.Color.fromCssColorString(
-              first ? '#3fcf8e' : last ? '#e5484d' : ROUTE_COLOR_SELECTED,
-            ),
-            outlineColor: Cesium.Color.WHITE,
-            outlineWidth: 2,
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
-          label: {
-            text: String(i + 1),
-            font: '700 11px system-ui, sans-serif',
-            fillColor: Cesium.Color.WHITE,
-            outlineColor: Cesium.Color.BLACK,
-            outlineWidth: 3,
-            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-            pixelOffset: new Cesium.Cartesian2(0, 16),
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
+          billboard: billboard(
+            Cesium,
+            numberImage(i + 1, first ? '#3fcf8e' : last ? '#e5484d' : ROUTE_COLOR_SELECTED),
+            { verticalOrigin: Cesium.VerticalOrigin.CENTER },
+          ),
         });
         wp.routeId = r.id;
         list.push(wp);
@@ -227,7 +205,7 @@ export function createRoutes(app) {
     const elevStats = el('div', { class: 'stats' });
     elevStats.hidden = true;
 
-    box.append(
+    const parts = [
       el(
         'button',
         { type: 'button', class: 'back', onclick: () => select(null) },
@@ -282,6 +260,18 @@ export function createRoutes(app) {
           ),
         ),
       ),
+      app.cfg.densitySource
+        ? el(
+            'button',
+            {
+              type: 'button',
+              class: 'btn primary wide',
+              onclick: () => app.density.openRoute(r.id),
+            },
+            icon('layers'),
+            'Rizik na tlu za dron',
+          )
+        : null,
       el(
         'div',
         { class: 'row wrap' },
@@ -350,7 +340,8 @@ export function createRoutes(app) {
           'Obriši',
         ),
       ),
-    );
+    ];
+    box.append(...parts.filter(Boolean)); // append bi null ispisao kao tekst
 
     // visinski profil se dohvaca asinkrono (teren najvece razlucivosti)
     const samples = sampleRoute(r.points, PROFILE_SAMPLES);
@@ -479,14 +470,7 @@ export function createRoutes(app) {
       draft.push(
         viewer.entities.add({
           position: c,
-          point: {
-            pixelSize: 8,
-            color: Cesium.Color.fromCssColorString(ROUTE_COLOR_SELECTED),
-            outlineColor: Cesium.Color.WHITE,
-            outlineWidth: 2,
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
+          billboard: dot(Cesium, ROUTE_COLOR_SELECTED, { size: 9 }),
         }),
       );
       updateHint();
@@ -515,6 +499,7 @@ export function createRoutes(app) {
     for (const r of next) drawRoute(r);
     renderList();
     renderDetail();
+    app.density?.routesChanged();
   }
 
   $('routeNew').addEventListener('click', () => app.modes.set('route'));

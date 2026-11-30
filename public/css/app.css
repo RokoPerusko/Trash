@@ -100,10 +100,6 @@ a:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#cesium {
-  position: absolute;
-  inset: 0;
-}
 .card {
   background: var(--panel);
   backdrop-filter: blur(14px);
@@ -194,21 +190,6 @@ a:hover {
   justify-content: flex-end;
 }
 
-/* ---------- navbar ---------- */
-#topbar {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: var(--topbar-h);
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 var(--gap);
-  background: var(--panel);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
-}
 .brand {
   display: flex;
   align-items: center;
@@ -252,35 +233,6 @@ a:hover {
   background: var(--danger);
   box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.2);
 }
-#mainNav {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  height: var(--topbar-h);
-  z-index: 21;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.nav-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-weight: 550;
-}
-.nav-btn:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.nav-btn.on {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
 .badge-count {
   min-width: 18px;
   padding: 0 5px;
@@ -290,37 +242,6 @@ a:hover {
   font-size: 11px;
   line-height: 18px;
   text-align: center;
-}
-#tools {
-  position: absolute;
-  top: 0;
-  right: calc(var(--gap) + 44px);
-  height: var(--topbar-h);
-  z-index: 21;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-#menuBtn {
-  margin-left: auto;
-}
-.tool {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-.tool:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.tool.on {
-  background: var(--accent);
-  color: var(--accent-text);
 }
 
 /* ---------- izbornik ---------- */
@@ -401,28 +322,6 @@ input[type='checkbox'] {
 }
 
 /* ---------- bočna traka ---------- */
-#sidebar {
-  position: absolute;
-  top: calc(var(--topbar-h) + var(--gap));
-  left: var(--gap);
-  bottom: 36px;
-  width: 340px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.side-head {
-  display: flex;
-  align-items: center;
-  padding: 10px 10px 6px 14px;
-}
-.side-head h2 {
-  flex: 1;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-}
 .section {
   display: flex;
   flex-direction: column;
@@ -543,16 +442,6 @@ input[type='checkbox'] {
 }
 
 /* ---------- detalji ---------- */
-#detail {
-  position: absolute;
-  top: calc(var(--topbar-h) + var(--gap));
-  right: var(--gap);
-  width: 320px;
-  max-height: calc(100% - var(--topbar-h) - 56px);
-  overflow-y: auto;
-  z-index: 10;
-  padding: 14px;
-}
 .dhead {
   display: flex;
   align-items: flex-start;
@@ -623,18 +512,6 @@ details.raw summary {
 }
 
 /* ---------- povijest ---------- */
-#histBar {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  width: min(660px, calc(100% - 24px));
-}
 #histSlider {
   flex: 1;
   min-width: 0;
@@ -650,16 +527,6 @@ details.raw summary {
 }
 
 /* ---------- mjerenje ---------- */
-#measurePanel {
-  position: absolute;
-  right: var(--gap);
-  bottom: 36px;
-  width: 300px;
-  max-height: 55%;
-  overflow-y: auto;
-  z-index: 10;
-  padding: 14px;
-}
 #mBody dl {
   margin: 10px 0 0;
 }
@@ -676,21 +543,6 @@ details.raw summary {
 }
 
 /* ---------- uputa za alat ---------- */
-#hint {
-  position: absolute;
-  top: calc(var(--topbar-h) + var(--gap));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 15;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 12px;
-  padding: 9px 12px 9px 16px;
-  max-width: calc(100% - 24px);
-  font-size: 12.5px;
-}
 .hint-actions {
   display: flex;
   gap: 6px;
@@ -807,18 +659,6 @@ details.raw summary {
 }
 
 /* ---------- obavijesti ---------- */
-#toasts {
-  position: absolute;
-  top: calc(var(--topbar-h) + var(--gap));
-  right: var(--gap);
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 320px;
-  max-width: calc(100% - 24px);
-  pointer-events: none;
-}
 .toast {
   pointer-events: auto;
   display: flex;
@@ -888,127 +728,6 @@ dialog input {
 }
 .cesium-widget-credits {
   font-size: 10px;
-}
-
-/* srednji prozori: u navbaru samo ikone, a ime aplikacije se skriva da se nista ne preklapa */
-@media (min-width: 801px) and (max-width: 1400px) {
-  .nav-btn span {
-    display: none;
-  }
-}
-@media (min-width: 801px) and (max-width: 1000px) {
-  .brand-name {
-    display: none;
-  }
-  #topbar {
-    gap: 10px;
-  }
-}
-
-/* ---------- mobitel ---------- */
-@media (max-width: 800px) {
-  :root {
-    --topbar-h: 48px;
-    --nav-h: 58px;
-  }
-  .brand-name {
-    display: none;
-  }
-  #topbar {
-    gap: 10px;
-  }
-  /* glavni izbornik postaje donja traka */
-  #mainNav {
-    position: fixed;
-    inset: auto 0 0 0;
-    transform: none;
-    z-index: 30;
-    margin: 0;
-    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-    padding: 6px 8px env(safe-area-inset-bottom);
-    justify-content: space-around;
-    background: var(--panel-solid);
-    border-top: 1px solid var(--line);
-  }
-  .nav-btn {
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px 0;
-    font-size: 11px;
-  }
-  .nav-btn span {
-    display: inline;
-  }
-  .badge-count {
-    position: absolute;
-    top: 0;
-    left: calc(50% + 6px);
-  }
-  /* alati postaju plutajuci stupac */
-  #tools {
-    position: fixed;
-    top: calc(var(--topbar-h) + 8px);
-    right: 8px;
-    height: auto;
-    z-index: 15;
-    flex-direction: column;
-    padding: 4px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--panel);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--shadow);
-  }
-  #topbar .pill {
-    margin-right: auto;
-  }
-  #menu {
-    right: 8px;
-  }
-  /* bočna traka i detalji postaju donji listovi iznad izbornika */
-  #sidebar,
-  #detail,
-  #measurePanel {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    top: auto;
-    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
-    max-height: 52%;
-  }
-  #sidebar {
-    height: 52%;
-  }
-  #detail {
-    z-index: 12;
-  }
-  #measurePanel {
-    z-index: 12;
-    max-height: 45%;
-  }
-  #histBar {
-    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
-    flex-wrap: wrap;
-    z-index: 14;
-  }
-  #hint {
-    top: calc(var(--topbar-h) + 8px);
-    left: 8px;
-    right: 64px;
-    transform: none;
-    max-width: none;
-    justify-content: flex-start;
-  }
-  #toasts {
-    right: 8px;
-    left: 8px;
-    width: auto;
-  }
-  .cesium-widget-credits {
-    display: none !important;
-  }
 }
 
 /* ---------- video ---------- */
@@ -1409,18 +1128,6 @@ dialog input {
 .wx-rain {
   color: var(--accent);
 }
-@media (max-width: 800px) {
-  #weatherCard {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-width: none;
-  }
-  #topbar .brand-name {
-    display: none;
-  }
-}
-
 /* ---------- detalji i popis: pregledniji prikaz ---------- */
 .metrics {
   display: grid;
@@ -1659,10 +1366,79 @@ a.btn {
   color: var(--muted);
 }
 
-/* na mobitelu bocna traka i detalji idu iznad plutajucih alata, da ih ne prekrivaju */
-@media (max-width: 800px) {
-  #sidebar,
-  #detail {
-    z-index: 16;
-  }
+.vp-qstatus:empty {
+  display: none;
+}
+
+/* ---------- izbornik postavki u playeru ---------- */
+.vp-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.vp-chip[hidden] {
+  display: none;
+}
+.vp-chip.hd {
+  background: var(--accent);
+}
+.vp-menu {
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.vp-menu[hidden] {
+  display: none;
+}
+.vp-menu-h {
+  padding: 6px 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.vp-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--text);
+  font-size: 13.5px;
+}
+.vp-menu-row:hover {
+  background: var(--hover);
+}
+.vp-menu-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.vp-opt .ic {
+  visibility: hidden;
+  color: var(--accent);
+}
+.vp-opt.on .ic {
+  visibility: visible;
+}
+.vp-menu-note {
+  padding: 2px 8px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.vp-menu-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
 }

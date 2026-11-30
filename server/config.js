@@ -32,6 +32,9 @@ export const POLL_MS = Number(env.POLL_MS || 1000);
 // kako cesto sucelje trazi stanje od ovog servera (iz kesa, OTS se zbog toga ne opterecuje)
 export const UI_POLL_MS = Math.max(100, Number(env.UI_POLL_MS || 500));
 
+// gustoca SIM-ova: 'mock' = simulacija operatora; 'off' iskljucuje sloj
+export const DENSITY_SOURCE = env.DENSITY_SOURCE || 'mock';
+
 export const TRUST_PROXY = env.TRUST_PROXY === '1'; // iza vlastitog reverznog proxyja (X-Forwarded-*)
 // simulirani dron iznad Zagreba (proof of concept); DEMO_DRONE=0 ga iskljucuje
 export const DEMO_DRONE = env.DEMO_DRONE !== '0';

@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node --env-file=.env server.js",
     "mock": "node mock-ots.js",
-    "check": "for f in server.js server/*.js server/api/*.js ots-client.js mock-ots.js ots-call.mjs lib/*.js public/js/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
+    "check": "for f in server.js server/*.js server/api/*.js server/density/*.js ots-client.js mock-ots.js ots-call.mjs lib/*.js public/js/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
     "test": "node --test \"test/*.test.js\"",
     "ui-check": "node scripts/ui-check.mjs",
     "format": "npx --yes prettier@3.3.3 --write .",

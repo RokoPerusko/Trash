@@ -1,9 +1,10 @@
 // Mjerenje: udaljenost po tlu i zrakom, visinski profil i linija vidljivosti preko terena
 // izmedju dvije tocke na karti.
 import { $, el, clear } from './util.js';
-import { themeColor } from './map.js';
+import { themeColor, themeVar } from './map.js';
 import { formatDistance } from './geo.js';
 import { buildProfileSvg } from './profile.js';
+import { dot } from './map-icons.js';
 
 const SAMPLES = 48;
 const EYE_HEIGHT_M = 1.6;
@@ -92,13 +93,14 @@ export function createMeasure(app) {
       layer.push(
         viewer.entities.add({
           position: Cesium.Cartesian3.fromRadians(oc.longitude, oc.latitude, samples[obstrIdx].h),
-          point: {
-            pixelSize: 10,
-            color: themeColor('--danger', '#e5484d'),
-            outlineColor: Cesium.Color.WHITE,
-            outlineWidth: 2,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
+          billboard: dot(
+            Cesium,
+            themeVar('--danger', '#e5484d'),
+            { size: 11 },
+            {
+              heightReference: Cesium.HeightReference.NONE, // prepreka ima svoju visinu
+            },
+          ),
         }),
       );
     }
@@ -132,14 +134,7 @@ export function createMeasure(app) {
       layer.push(
         viewer.entities.add({
           position: cartesian,
-          point: {
-            pixelSize: 8,
-            color: Cesium.Color.WHITE,
-            outlineColor: themeColor('--accent', '#5aa0ff'),
-            outlineWidth: 2,
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
+          billboard: dot(Cesium, '#fff', { size: 9, outline: themeVar('--accent', '#5aa0ff') }),
         }),
       );
       if (points.length === 2) {

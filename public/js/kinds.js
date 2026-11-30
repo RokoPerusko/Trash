@@ -1,14 +1,15 @@
 // Vrste objekata na karti. Novu vrstu (npr. dron, vozilo) dodaje se ovdje: jedan unos u
-// KINDS i jedno pravilo u RULES. Ostatak aplikacije (popis, filteri, ikone, kartica detalja,
+// KINDS i jedno pravilo u RULES, a simbol na karti u map-icons.js. Ostatak aplikacije (popis,
+// filteri, kartica detalja,
 // alarmi) cita iste podatke, pa ne treba dirati ostali kod.
 
 export const KINDS = {
-  marker: { label: 'Marker', plural: 'Markeri', shape: 'pin', editable: true, history: false },
-  device: { label: 'Uređaj', plural: 'Uređaji', shape: 'circle', editable: false, history: true },
+  marker: { label: 'Marker', plural: 'Markeri', editable: true, history: false },
+  device: { label: 'Uređaj', plural: 'Uređaji', editable: false, history: true },
   uav: {
     label: 'Dron',
     plural: 'Dronovi',
-    shape: 'diamond',
+
     editable: false,
     history: true,
     air: true,
@@ -16,7 +17,7 @@ export const KINDS = {
   aircraft: {
     label: 'Zrakoplov',
     plural: 'Zrakoplovi',
-    shape: 'plane',
+
     editable: false,
     history: false,
     air: true,
@@ -24,14 +25,14 @@ export const KINDS = {
   vessel: {
     label: 'Plovilo',
     plural: 'Plovila',
-    shape: 'boat',
+
     editable: false,
     history: false,
   },
   casevac: {
     label: 'CASEVAC',
     plural: 'CASEVAC',
-    shape: 'cross',
+
     editable: false,
     history: false,
   },

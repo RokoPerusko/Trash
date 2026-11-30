@@ -16,6 +16,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235aa0ff'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M16 4v6M16 22v6M4 16h6M22 16h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/layout.css" />
   </head>
   <body>
     <!-- ikone (stroke, 24x24); koriste se s <use href="#i-ime"> -->
@@ -117,6 +118,11 @@
             d="M9.5 4.5A5.5 5.5 0 0 1 17.5 9.5c0 2.5.6 4 1.5 5M6.3 7.5A5.7 5.7 0 0 0 6 9.5C6 14 4 15.5 4 15.5h11M10 19a2 2 0 0 0 4 0M3 3l18 18"
           />
         </symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+          <circle cx="15" cy="7" r="2" />
+          <circle cx="9" cy="17" r="2" />
+        </symbol>
         <symbol id="i-server" viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="6.5" rx="2" />
           <rect x="3" y="13.5" width="18" height="6.5" rx="2" />
@@ -125,32 +131,354 @@
         <symbol id="i-layers" viewBox="0 0 24 24">
           <path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5" />
         </symbol>
+        <symbol id="i-panel-left" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16" />
+        </symbol>
+        <symbol id="i-panel-right" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M15 4v16" />
+        </symbol>
       </defs>
     </svg>
 
-    <div id="cesium"></div>
+    <div id="app">
+      <!-- ---------- gornja traka ---------- -->
+      <header id="topbar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"
+            ><svg class="ic"><use href="#i-target" /></svg
+          ></span>
+          <span class="brand-name">TAK karta</span>
+        </div>
+        <button type="button" class="pill" id="pill" title="Stanje OTS servera">
+          <i></i><span id="pillText" role="status">Spajam…</span>
+        </button>
+        <button
+          type="button"
+          class="chip"
+          id="weatherChip"
+          title="Vrijeme za sredinu karte"
+          hidden
+        ></button>
+        <button type="button" class="searchbar" id="toolSearch" title="Traži (/ ili Ctrl+K)">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><span>Traži objekt, zonu, rutu ili mjesto…</span><kbd>/</kbd>
+        </button>
+        <button type="button" class="icon-btn desk-only" id="leftToggle" title="Lijevi panel">
+          <svg class="ic"><use href="#i-panel-left" /></svg>
+        </button>
+        <button type="button" class="icon-btn desk-only" id="rightToggle" title="Detalji">
+          <svg class="ic"><use href="#i-panel-right" /></svg>
+        </button>
+        <button type="button" class="icon-btn" id="menuBtn" title="Postavke" aria-expanded="false">
+          <svg class="ic"><use href="#i-menu" /></svg>
+        </button>
+      </header>
 
-    <!-- ---------- navbar ---------- -->
-    <header id="topbar">
-      <div class="brand">
-        <span class="logo" aria-hidden="true">
-          <svg class="ic"><use href="#i-target" /></svg>
-        </span>
-        <span class="brand-name">TAK karta</span>
-      </div>
-      <span class="pill" id="pill" role="status"><i></i><span id="pillText">Spajam…</span></span>
-      <button
-        type="button"
-        class="chip"
-        id="weatherChip"
-        title="Vrijeme za sredinu karte"
-        hidden
-      ></button>
+      <!-- ---------- lijevo: popisi ---------- -->
+      <aside id="sidebar" aria-label="Sadržaj" hidden>
+        <div class="side-head">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab" data-section="objects" title="Objekti">
+              <svg class="ic"><use href="#i-list" /></svg><span>Objekti</span>
+            </button>
+            <button type="button" class="tab" data-section="routes" title="Rute">
+              <svg class="ic"><use href="#i-route" /></svg><span>Rute</span>
+            </button>
+            <button type="button" class="tab" data-section="zones" title="Zone">
+              <svg class="ic"><use href="#i-zone" /></svg><span>Zone</span>
+            </button>
+            <button type="button" class="tab" data-section="ots" title="OTS">
+              <svg class="ic"><use href="#i-server" /></svg><span>OTS</span>
+            </button>
+          </div>
+          <h2 id="sideTitle">Objekti</h2>
+          <button type="button" class="icon-btn" id="sideClose" title="Sakrij">
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div id="banner" hidden></div>
 
-      <button type="button" class="icon-btn" id="menuBtn" title="Izbornik" aria-expanded="false">
-        <svg class="ic"><use href="#i-menu" /></svg>
-      </button>
-    </header>
+        <section id="sec-objects" class="section" data-section="objects">
+          <div class="search">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input id="search" type="search" placeholder="Traži objekt…" autocomplete="off" />
+          </div>
+          <div class="chips" id="chips" role="tablist"></div>
+          <ul id="list" class="list"></ul>
+        </section>
+
+        <section id="sec-routes" class="section" data-section="routes" hidden>
+          <div id="routeListView">
+            <button type="button" class="btn primary wide" id="routeNew">
+              <svg class="ic"><use href="#i-plus" /></svg>Nova ruta
+            </button>
+            <ul id="routeList" class="list"></ul>
+          </div>
+          <div id="routeDetail" hidden></div>
+        </section>
+
+        <section id="sec-zones" class="section" data-section="zones" hidden>
+          <button type="button" class="btn primary wide" id="zoneNew">
+            <svg class="ic"><use href="#i-plus" /></svg>Nova zona
+          </button>
+          <ul id="zoneList" class="list"></ul>
+        </section>
+
+        <section id="sec-ots" class="section" data-section="ots" hidden>
+          <div id="otsBody"></div>
+        </section>
+      </aside>
+
+      <!-- ---------- sredina: karta s alatima ---------- -->
+      <main id="stage">
+        <div id="cesium"></div>
+        <div id="tools" role="toolbar" aria-label="Alati na karti">
+          <button type="button" class="tool" id="toolMarker" title="Novi marker (klikni na kartu)">
+            <svg class="ic"><use href="#i-pin" /></svg><span>Marker</span>
+          </button>
+          <button
+            type="button"
+            class="tool"
+            id="toolMeasure"
+            title="Mjerenje udaljenosti i vidljivosti"
+          >
+            <svg class="ic"><use href="#i-ruler" /></svg><span>Mjeri</span>
+          </button>
+          <button type="button" class="tool" id="toolZone" title="Nova zona">
+            <svg class="ic"><use href="#i-zone" /></svg><span>Zona</span>
+          </button>
+          <button type="button" class="tool" id="toolRoute" title="Nova ruta">
+            <svg class="ic"><use href="#i-route" /></svg><span>Ruta</span>
+          </button>
+          <i class="tool-sep" aria-hidden="true"></i>
+          <button
+            type="button"
+            class="tool"
+            id="toolDensity"
+            title="Sloj gustoće SIM-ova"
+            aria-pressed="false"
+          >
+            <svg class="ic"><use href="#i-layers" /></svg><span>Gustoća</span>
+          </button>
+          <button type="button" class="tool" id="toolFit" title="Prikaži sve objekte">
+            <svg class="ic"><use href="#i-target" /></svg><span>Sve</span>
+          </button>
+        </div>
+        <div id="histBar" class="card" hidden>
+          <button type="button" class="icon-btn" id="histPlay" title="Pokreni/zaustavi">
+            <svg class="ic"><use href="#i-play" /></svg>
+          </button>
+          <input id="histSlider" type="range" min="0" max="1" value="0" step="1000" />
+          <span id="histTime">—</span>
+          <select id="histSpeed" title="Brzina reprodukcije" aria-label="Brzina reprodukcije">
+            <option value="1">1x</option>
+            <option value="10">10x</option>
+            <option value="60">60x</option>
+          </select>
+          <button type="button" class="btn small" id="histGpx" title="Izvezi trag kao GPX" hidden>
+            GPX
+          </button>
+          <button type="button" class="btn small" id="histKml" title="Izvezi trag kao KML" hidden>
+            KML
+          </button>
+          <button type="button" class="btn" id="histLive">Uživo</button>
+        </div>
+
+        <div id="hint" class="card" hidden>
+          <span id="hintText"></span>
+          <div class="hint-actions" id="hintActions"></div>
+        </div>
+
+        <div id="toasts" aria-live="polite"></div>
+      </main>
+
+      <!-- ---------- desno: detalji odabranog ---------- -->
+      <aside id="inspector" aria-label="Detalji">
+        <div class="insp-empty empty-state">
+          <svg class="ic empty-state-ic"><use href="#i-target" /></svg>
+          <b>Ništa nije odabrano</b>
+          <p>Klikni objekt na karti ili u popisu. Ovdje se prikazuju i rezultati mjerenja.</p>
+        </div>
+        <div id="densityPanel" class="insp-block" hidden>
+          <div class="dhead">
+            <div class="grow">
+              <div class="title">Gustoća i rizik</div>
+            </div>
+            <button type="button" class="icon-btn" id="densityClose" title="Isključi sloj">
+              <svg class="ic"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <div class="chips density-tabs">
+            <button type="button" id="densityTabRoute" class="on">Ruta drona</button>
+            <button type="button" id="densityTabMap">Karta</button>
+          </div>
+          <div id="riskView">
+            <label class="risk-route">Ruta<select id="riskRoute"></select></label>
+            <div class="cap">Rizik se računa prema broju ljudi do 150 m sa svake strane rute.</div>
+            <div id="riskResult" role="status"></div>
+          </div>
+          <div id="mapView" hidden>
+            <div id="densityTime" class="density-time">—</div>
+            <input
+              id="densitySlider"
+              type="range"
+              min="-24"
+              max="23"
+              value="-1"
+              step="1"
+              aria-label="Sat: povijest ili prognoza"
+            />
+            <div class="cap">Lijevo povijest, desno prognoza (do 24 h)</div>
+          </div>
+          <div class="sub-h">Ljudi po km²</div>
+          <ul id="densityLegend" class="legend"></ul>
+          <div id="mapExtra" hidden>
+            <div id="densityCell" class="cap" role="status"></div>
+            <div id="densityStatus" class="cap warn" role="status"></div>
+            <div class="sub-h">Uređaji u zonama sada</div>
+            <ul id="densityZones" class="list plain"></ul>
+          </div>
+        </div>
+        <div id="detail" class="insp-block" hidden>
+          <div class="dhead">
+            <span class="dot" id="dDot"></span>
+            <div class="grow">
+              <div id="dName"></div>
+              <span class="badge" id="dBadge"></span>
+            </div>
+            <button type="button" class="icon-btn" id="dClose" title="Zatvori">
+              <svg class="ic"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <div id="dMetrics" class="metrics" hidden></div>
+          <dl id="dInfo"></dl>
+          <details class="raw tech">
+            <summary>Tehnički detalji</summary>
+            <dl id="dTech"></dl>
+          </details>
+          <div class="row wrap">
+            <button type="button" class="btn" id="dFly">
+              <svg class="ic"><use href="#i-target" /></svg>Približi
+            </button>
+            <button type="button" class="btn" id="dCopy" title="Kopiraj koordinate">
+              <svg class="ic"><use href="#i-copy" /></svg>Koordinate
+            </button>
+            <button
+              type="button"
+              class="btn"
+              id="dTrail"
+              title="Prikaži prijeđeni put na karti"
+              hidden
+            >
+              <svg class="ic"><use href="#i-route" /></svg>Trag
+            </button>
+            <button type="button" class="btn small" id="dGpx" hidden>GPX</button>
+            <button type="button" class="btn small" id="dKml" hidden>KML</button>
+            <button type="button" class="btn" id="dHistory" hidden>
+              <svg class="ic"><use href="#i-history" /></svg>Povijest
+            </button>
+            <button type="button" class="btn" id="dRename" hidden>
+              <svg class="ic"><use href="#i-edit" /></svg>Preimenuj
+            </button>
+            <button type="button" class="btn danger" id="dDelete" hidden>
+              <svg class="ic"><use href="#i-trash" /></svg>Obriši
+            </button>
+          </div>
+          <div id="dMsg" role="status"></div>
+          <details class="raw">
+            <summary>Sirovi odgovor OTS-a</summary>
+            <pre id="dPre"></pre>
+          </details>
+        </div>
+
+        <div id="measurePanel" class="insp-block" hidden>
+          <div class="dhead">
+            <div class="grow"><div class="title">Mjerenje</div></div>
+            <button type="button" class="icon-btn" id="mClose" title="Zatvori">
+              <svg class="ic"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <div id="mBody"></div>
+        </div>
+      </aside>
+
+      <!-- ---------- dolje: alarmi i video ---------- -->
+      <section id="dock" aria-label="Alarmi i video">
+        <div class="pane" data-pane="alerts">
+          <div class="pane-head">
+            <h2>Alarmi</h2>
+            <b class="badge-count alerts-badge" hidden>0</b>
+            <button type="button" class="icon-btn pane-close" title="Sakrij">
+              <svg class="ic"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <section id="sec-alerts" class="section">
+            <div class="search" id="alertSearchRow" hidden>
+              <svg class="ic"><use href="#i-search" /></svg>
+              <input
+                id="alertSearch"
+                type="search"
+                placeholder="Traži alarm ili uređaj…"
+                autocomplete="off"
+              />
+            </div>
+            <div class="chips" id="alertChips" hidden></div>
+            <div class="row wrap alert-tools" id="alertTools" hidden>
+              <button type="button" class="btn small" id="alertClear">Očisti sve</button>
+              <button type="button" class="btn small" id="alertRestore" hidden>
+                Vrati uklonjene
+              </button>
+            </div>
+            <ul id="alertList" class="list"></ul>
+          </section>
+        </div>
+        <div class="pane" data-pane="video">
+          <div class="pane-head">
+            <h2>Video</h2>
+            <button
+              type="button"
+              class="icon-btn desk-only"
+              id="dockToggle"
+              title="Sakrij ili prikaži alarme i video"
+              aria-expanded="true"
+            >
+              <svg class="ic"><use href="#i-chevron-left" /></svg>
+            </button>
+            <button type="button" class="icon-btn pane-close" title="Sakrij">
+              <svg class="ic"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <section id="sec-video" class="section">
+            <div id="videoRoot"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- donja navigacija (samo mobitel) -->
+      <nav id="mainNav" aria-label="Glavni izbornik">
+        <button type="button" class="nav-btn" data-section="objects" title="Objekti">
+          <svg class="ic"><use href="#i-list" /></svg><span>Objekti</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="routes" title="Rute">
+          <svg class="ic"><use href="#i-route" /></svg><span>Rute</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="zones" title="Zone">
+          <svg class="ic"><use href="#i-zone" /></svg><span>Zone</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="alerts" title="Alarmi">
+          <svg class="ic"><use href="#i-bell" /></svg><span>Alarmi</span
+          ><b class="badge-count alerts-badge" hidden>0</b>
+        </button>
+        <button type="button" class="nav-btn" data-section="video" title="Video">
+          <svg class="ic"><use href="#i-video" /></svg><span>Video</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="ots" title="OTS">
+          <svg class="ic"><use href="#i-server" /></svg><span>OTS</span>
+        </button>
+      </nav>
+    </div>
 
     <div id="searchScrim" hidden></div>
     <div id="searchPalette" class="card" hidden role="dialog" aria-label="Pretraga">
@@ -168,54 +496,6 @@
     </div>
 
     <div id="weatherCard" class="card" hidden role="dialog" aria-label="Vrijeme"></div>
-
-    <nav id="mainNav" aria-label="Glavni izbornik">
-      <button type="button" class="nav-btn on" data-section="objects" title="Objekti">
-        <svg class="ic"><use href="#i-list" /></svg><span>Objekti</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="routes" title="Rute">
-        <svg class="ic"><use href="#i-route" /></svg><span>Rute</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="zones" title="Zone">
-        <svg class="ic"><use href="#i-zone" /></svg><span>Zone</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="video" title="Video">
-        <svg class="ic"><use href="#i-video" /></svg><span>Video</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="ots" title="OTS">
-        <svg class="ic"><use href="#i-server" /></svg><span>OTS</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="alerts" title="Alarmi">
-        <svg class="ic"><use href="#i-bell" /></svg><span>Alarmi</span>
-        <b class="badge-count" id="alertsBadge" hidden>0</b>
-      </button>
-    </nav>
-
-    <div id="tools" role="toolbar" aria-label="Alati na karti">
-      <button type="button" class="tool" id="toolSearch" title="Traži (/ ili Ctrl+K)">
-        <svg class="ic"><use href="#i-search" /></svg>
-      </button>
-      <button type="button" class="tool" id="toolMarker" title="Novi marker (klikni na kartu)">
-        <svg class="ic"><use href="#i-pin" /></svg>
-      </button>
-      <button
-        type="button"
-        class="tool"
-        id="toolMeasure"
-        title="Mjerenje udaljenosti i vidljivosti"
-      >
-        <svg class="ic"><use href="#i-ruler" /></svg>
-      </button>
-      <button type="button" class="tool" id="toolZone" title="Nova zona">
-        <svg class="ic"><use href="#i-zone" /></svg>
-      </button>
-      <button type="button" class="tool" id="toolRoute" title="Nova ruta">
-        <svg class="ic"><use href="#i-route" /></svg>
-      </button>
-      <button type="button" class="tool" id="toolFit" title="Prikaži sve objekte">
-        <svg class="ic"><use href="#i-target" /></svg>
-      </button>
-    </div>
 
     <!-- izbornik (postavke) -->
     <div id="menu" class="card" hidden>
@@ -257,154 +537,6 @@
         <a href="api/debug" target="_blank" rel="noopener">dijagnostika</a>
       </div>
     </div>
-
-    <!-- ---------- bočna traka ---------- -->
-    <aside id="sidebar" class="card" aria-label="Sadržaj" hidden>
-      <div class="side-head">
-        <h2 id="sideTitle">Objekti</h2>
-        <button type="button" class="icon-btn" id="sideClose" title="Sakrij">
-          <svg class="ic"><use href="#i-x" /></svg>
-        </button>
-      </div>
-      <div id="banner" hidden></div>
-
-      <section id="sec-objects" class="section" data-section="objects">
-        <div class="search">
-          <svg class="ic"><use href="#i-search" /></svg>
-          <input id="search" type="search" placeholder="Traži objekt…" autocomplete="off" />
-        </div>
-        <div class="chips" id="chips" role="tablist"></div>
-        <ul id="list" class="list"></ul>
-      </section>
-
-      <section id="sec-routes" class="section" data-section="routes" hidden>
-        <div id="routeListView">
-          <button type="button" class="btn primary wide" id="routeNew">
-            <svg class="ic"><use href="#i-plus" /></svg>Nova ruta
-          </button>
-          <ul id="routeList" class="list"></ul>
-        </div>
-        <div id="routeDetail" hidden></div>
-      </section>
-
-      <section id="sec-zones" class="section" data-section="zones" hidden>
-        <button type="button" class="btn primary wide" id="zoneNew">
-          <svg class="ic"><use href="#i-plus" /></svg>Nova zona
-        </button>
-        <ul id="zoneList" class="list"></ul>
-      </section>
-
-      <section id="sec-alerts" class="section" data-section="alerts" hidden>
-        <div class="search" id="alertSearchRow" hidden>
-          <svg class="ic"><use href="#i-search" /></svg>
-          <input
-            id="alertSearch"
-            type="search"
-            placeholder="Traži alarm ili uređaj…"
-            autocomplete="off"
-          />
-        </div>
-        <div class="chips" id="alertChips" hidden></div>
-        <div class="row wrap alert-tools" id="alertTools" hidden>
-          <button type="button" class="btn small" id="alertClear">Očisti sve</button>
-          <button type="button" class="btn small" id="alertRestore" hidden>Vrati uklonjene</button>
-        </div>
-        <ul id="alertList" class="list"></ul>
-      </section>
-
-      <section id="sec-ots" class="section" data-section="ots" hidden>
-        <div id="otsBody"></div>
-      </section>
-
-      <section id="sec-video" class="section" data-section="video" hidden>
-        <div id="videoRoot"></div>
-      </section>
-    </aside>
-
-    <!-- ---------- detalji objekta ---------- -->
-    <div id="detail" class="card" hidden>
-      <div class="dhead">
-        <span class="dot" id="dDot"></span>
-        <div class="grow">
-          <div id="dName"></div>
-          <span class="badge" id="dBadge"></span>
-        </div>
-        <button type="button" class="icon-btn" id="dClose" title="Zatvori">
-          <svg class="ic"><use href="#i-x" /></svg>
-        </button>
-      </div>
-      <div id="dMetrics" class="metrics" hidden></div>
-      <dl id="dInfo"></dl>
-      <details class="raw tech">
-        <summary>Tehnički detalji</summary>
-        <dl id="dTech"></dl>
-      </details>
-      <div class="row wrap">
-        <button type="button" class="btn" id="dFly">
-          <svg class="ic"><use href="#i-target" /></svg>Približi
-        </button>
-        <button type="button" class="btn" id="dCopy" title="Kopiraj koordinate">
-          <svg class="ic"><use href="#i-copy" /></svg>Koordinate
-        </button>
-        <button type="button" class="btn" id="dTrail" title="Prikaži prijeđeni put na karti" hidden>
-          <svg class="ic"><use href="#i-route" /></svg>Trag
-        </button>
-        <button type="button" class="btn small" id="dGpx" hidden>GPX</button>
-        <button type="button" class="btn small" id="dKml" hidden>KML</button>
-        <button type="button" class="btn" id="dHistory" hidden>
-          <svg class="ic"><use href="#i-history" /></svg>Povijest
-        </button>
-        <button type="button" class="btn" id="dRename" hidden>
-          <svg class="ic"><use href="#i-edit" /></svg>Preimenuj
-        </button>
-        <button type="button" class="btn danger" id="dDelete" hidden>
-          <svg class="ic"><use href="#i-trash" /></svg>Obriši
-        </button>
-      </div>
-      <div id="dMsg" role="status"></div>
-      <details class="raw">
-        <summary>Sirovi odgovor OTS-a</summary>
-        <pre id="dPre"></pre>
-      </details>
-    </div>
-
-    <!-- ---------- povijest, mjerenje, uputa za alat ---------- -->
-    <div id="histBar" class="card" hidden>
-      <button type="button" class="icon-btn" id="histPlay" title="Pokreni/zaustavi">
-        <svg class="ic"><use href="#i-play" /></svg>
-      </button>
-      <input id="histSlider" type="range" min="0" max="1" value="0" step="1000" />
-      <span id="histTime">—</span>
-      <select id="histSpeed" title="Brzina reprodukcije" aria-label="Brzina reprodukcije">
-        <option value="1">1x</option>
-        <option value="10">10x</option>
-        <option value="60">60x</option>
-      </select>
-      <button type="button" class="btn small" id="histGpx" title="Izvezi trag kao GPX" hidden>
-        GPX
-      </button>
-      <button type="button" class="btn small" id="histKml" title="Izvezi trag kao KML" hidden>
-        KML
-      </button>
-      <button type="button" class="btn" id="histLive">Uživo</button>
-    </div>
-
-    <div id="measurePanel" class="card" hidden>
-      <div class="dhead">
-        <div class="grow"><div class="title">Mjerenje</div></div>
-        <button type="button" class="icon-btn" id="mClose" title="Zatvori">
-          <svg class="ic"><use href="#i-x" /></svg>
-        </button>
-      </div>
-      <div id="mBody"></div>
-    </div>
-
-    <div id="hint" class="card" hidden>
-      <span id="hintText"></span>
-      <div class="hint-actions" id="hintActions"></div>
-    </div>
-
-    <div id="toasts" aria-live="polite"></div>
 
     <dialog id="dialog">
       <form method="dialog" id="dialogForm">

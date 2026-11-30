@@ -8,6 +8,7 @@ import {
   MARKERS_PATH,
   OFFLINE_HIDE_HOURS,
   OTS_PUBLIC_URL,
+  DENSITY_SOURCE,
 } from '../config.js';
 import { sendJson } from '../http.js';
 import { ots, otsGet } from '../ots.js';
@@ -26,6 +27,7 @@ export async function handleInfo({ req, res, url }) {
       uiPollMs: UI_POLL_MS,
       markersPath: MARKERS_PATH,
       offlineHideHours: OFFLINE_HIDE_HOURS,
+      densitySource: DENSITY_SOURCE === 'off' ? null : DENSITY_SOURCE,
     });
   }
   if (url.pathname === '/api/history') {

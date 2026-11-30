@@ -9,46 +9,121 @@ const TITLES = {
   video: 'Video',
   ots: 'OTS',
 };
+const DOCKED = new Set(['alerts', 'video']); // na racunalu su u donjoj traci, uvijek zajedno
 const MOBILE = window.matchMedia('(max-width: 800px)');
 
 export function createNav(app) {
-  let current = null;
+  let left = null; // otvorena kartica lijevog panela
+  let sheet = null; // mobitel: otvoreni donji list (bilo koji odjeljak)
+  let dockOpen = prefs.get('dock') !== '0';
+  const savedLeft = prefs.get('section');
+  const firstLeft = TITLES[savedLeft] && !DOCKED.has(savedLeft) ? savedLeft : 'objects';
+  let videoShown = false;
+
+  const isOpen = (name) => {
+    if (MOBILE.matches) return sheet === name;
+    return DOCKED.has(name) ? dockOpen : left === name;
+  };
+
+  function render() {
+    const mobile = MOBILE.matches;
+    const side = mobile ? (sheet && !DOCKED.has(sheet) ? sheet : null) : left;
+    $('sidebar').hidden = !side;
+    $('app').classList.toggle('no-left', !side);
+    if (side) $('sideTitle').textContent = TITLES[side];
+    for (const s of document.querySelectorAll('.section[data-section]')) {
+      s.hidden = s.dataset.section !== side;
+    }
+    for (const b of document.querySelectorAll('.nav-btn, .tab')) {
+      b.classList.toggle('on', b.dataset.section === (mobile ? sheet : side));
+    }
+    const docked = mobile && DOCKED.has(sheet);
+    $('dock').hidden = mobile && !docked;
+    for (const p of document.querySelectorAll('.pane')) {
+      p.hidden = docked && p.dataset.pane !== sheet;
+    }
+    $('app').classList.toggle('dock-closed', !dockOpen);
+    $('dockToggle').setAttribute('aria-expanded', String(dockOpen));
+  }
+
+  // gledanje videa se prekida samo kad video vise nije vidljiv, a nastavlja kad se opet otvori
+  function apply() {
+    render();
+    app.alerts?.render();
+    const shown = isOpen('video');
+    if (shown && !videoShown) app.video?.sync();
+    if (!shown && videoShown) app.video?.pause();
+    videoShown = shown;
+  }
+
+  function setDock(on) {
+    dockOpen = on;
+    prefs.set('dock', on ? '1' : '0');
+    apply();
+  }
 
   function open(name) {
-    if (!TITLES[name]) return close();
-    current = name;
-    $('sidebar').hidden = false;
-    $('sideTitle').textContent = TITLES[name];
-    for (const s of document.querySelectorAll('.section')) s.hidden = s.dataset.section !== name;
-    for (const b of document.querySelectorAll('.nav-btn')) {
-      b.classList.toggle('on', b.dataset.section === name);
-    }
-    app.alerts?.render();
-    if (name === 'video') app.video?.sync();
-    else app.video?.pause();
+    if (!TITLES[name]) return;
+    if (MOBILE.matches) sheet = name;
+    else if (DOCKED.has(name)) return setDock(true);
+    else left = name;
+    if (!DOCKED.has(name)) prefs.set('section', name);
+    apply();
     if (name === 'ots') app.ots?.sync();
-    prefs.set('section', name);
   }
 
   function close() {
-    current = null;
-    app.video?.pause();
-    $('sidebar').hidden = true;
-    for (const b of document.querySelectorAll('.nav-btn')) b.classList.remove('on');
+    if (MOBILE.matches) sheet = null;
+    else left = null;
+    apply();
   }
 
-  for (const b of document.querySelectorAll('.nav-btn')) {
-    b.addEventListener('click', () =>
-      current === b.dataset.section ? close() : open(b.dataset.section),
-    );
+  for (const b of document.querySelectorAll('.nav-btn, .tab')) {
+    b.addEventListener('click', () => {
+      const name = b.dataset.section;
+      if (!MOBILE.matches) return open(name);
+      if (sheet === name) return close();
+      app.items?.deselect(); // kartica detalja i list dijele isti prostor
+      open(name);
+    });
   }
   $('sideClose').addEventListener('click', close);
+  $('leftToggle').addEventListener('click', () => (left ? close() : open(firstLeft)));
+  $('pill').addEventListener('click', () => open('ots'));
+  for (const head of document.querySelectorAll('.pane-head')) {
+    head.addEventListener('click', (ev) => {
+      if (ev.target.closest('.pane-close')) return close();
+      if (MOBILE.matches) return;
+      if (ev.target.closest('#dockToggle')) setDock(!dockOpen);
+      else if (!dockOpen) setDock(true);
+    });
+  }
 
-  // na mobitelu bocna traka i kartica detalja dijele isti prostor: otvaranje jednog zatvara drugo
-  const detailObserver = new MutationObserver(() => {
-    if (MOBILE.matches && !$('detail').hidden) close();
+  // desni panel s detaljima
+  const setRight = (on) => {
+    $('app').classList.toggle('no-right', !on);
+    prefs.set('right', on ? '1' : '0');
+  };
+  $('rightToggle').addEventListener('click', () =>
+    setRight($('app').classList.contains('no-right')),
+  );
+  $('app').classList.toggle('no-right', prefs.get('right') === '0');
+
+  // kad se pojave detalji ili mjerenje: na mobitelu zatvori list, na racunalu otvori desni panel
+  const detailObserver = new MutationObserver((records) => {
+    if (!records.some((r) => r.oldValue !== null && !r.target.hidden)) return;
+    if (!MOBILE.matches) $('app').classList.remove('no-right');
+    else if (sheet) close();
   });
-  detailObserver.observe($('detail'), { attributes: true, attributeFilter: ['hidden'] });
+  for (const id of ['detail', 'measurePanel', 'densityPanel']) {
+    detailObserver.observe($(id), { attributeFilter: ['hidden'], attributeOldValue: true });
+  }
+
+  MOBILE.addEventListener('change', () => {
+    sheet = null;
+    left = MOBILE.matches ? null : firstLeft;
+    apply();
+  });
 
   // ---------- izbornik ----------
   const menu = $('menu');
@@ -111,8 +186,8 @@ export function createNav(app) {
   );
 
   // pocetno stanje: na racunalu otvoren popis objekata, na mobitelu samo karta
-  if (!MOBILE.matches)
-    open(prefs.get('section') && TITLES[prefs.get('section')] ? prefs.get('section') : 'objects');
+  if (!MOBILE.matches) left = firstLeft;
+  apply();
 
-  return { open, close, current: () => current };
+  return { open, close, isOpen };
 }

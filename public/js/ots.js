@@ -2,6 +2,7 @@
 // Podaci se citaju iz /api/ots (kesirano na serveru, osvjezava se svakih 10 s).
 import { $, el, clear, api, icon, emptyState } from './util.js';
 import { formatDistance, haversineM } from './geo.js';
+import { billboard, chipImage } from './map-icons.js';
 
 const REFRESH_MS = 10000;
 
@@ -30,7 +31,13 @@ const meter = (value, label) =>
     el('b', { text: `${Math.round(value)}%` }),
   );
 
+const LINE_TAG = { color: '#5dd3f0', glyph: 'ruler' };
+
 export function createOts(app) {
+  const lineTag = (text) =>
+    billboard(app.map.Cesium, chipImage(text, LINE_TAG), {
+      distanceDisplayCondition: new app.map.Cesium.DistanceDisplayCondition(0, 80000),
+    });
   const { Cesium, viewer } = app.map;
   let data = null;
   let error = null;
@@ -66,21 +73,15 @@ export function createOts(app) {
             }),
           },
           position: mid,
-          label: {
-            text: `${l.name}: ${formatDistance(meters)}`,
-            font: '600 12px system-ui, sans-serif',
-            showBackground: true,
-            backgroundColor: Cesium.Color.fromCssColorString('rgba(15,20,32,0.78)'),
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-            distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 80000),
-          },
+          billboard: lineTag(`${l.name}: ${formatDistance(meters)}`),
         });
         lines.set(l.id, e);
       } else {
         e.polyline.positions = positions;
         e.position = mid;
-        e.label.text = `${l.name}: ${formatDistance(meters)}`;
+        const tag = chipImage(`${l.name}: ${formatDistance(meters)}`, LINE_TAG);
+        e.billboard.image = tag.image;
+        e.billboard.width = tag.width;
       }
     }
     for (const [id, e] of lines) {
@@ -286,7 +287,7 @@ export function createOts(app) {
       error = e.message;
     }
     renderSummary();
-    if (app.nav?.current() === 'ots') renderPanel();
+    if (app.nav?.isOpen('ots')) renderPanel();
   }
 
   sync();
